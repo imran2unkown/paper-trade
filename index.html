@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PaperTrade — Trade the live market. Risk nothing.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+  <style>
+    .land-nav { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px); background: rgba(11,14,20,0.7); border-bottom: 1px solid var(--border); }
+    [data-theme="light"] .land-nav { background: rgba(244,246,250,0.7); }
+    .land-nav-inner { max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 28px; }
+    .land-links { display: flex; gap: 22px; margin-left: 12px; }
+    .land-links a { color: var(--text-dim); font-size: 14px; font-weight: 500; }
+    .land-links a:hover { color: var(--text); }
+    .land-nav-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .ticker-tape { display: flex; gap: 26px; overflow: hidden; white-space: nowrap; padding: 10px 24px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--panel-2); font-family: var(--mono); font-size: 12.5px; color: var(--text-dim); }
+    .tape-item { display: inline-flex; gap: 8px; align-items: center; flex-shrink: 0; }
+    .tape-item b { color: var(--text); font-weight: 600; }
+    .hero { padding: 20px 0 60px; }
+    .hero-inner { max-width: 1240px; margin: 0 auto; padding: 60px 24px 0; display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+    .hero-copy { max-width: 560px; }
+    .badge-live { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 500; background: var(--glass); border: 1px solid var(--glass-border); color: var(--text-dim); margin-bottom: 20px; }
+    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--up); animation: pulse 1.8s infinite; }
+    .hero-title { font-size: clamp(34px, 4.6vw, 58px); line-height: 1.05; letter-spacing: -2px; font-weight: 800; }
+    .grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero-sub { margin-top: 18px; color: var(--text-dim); font-size: 17px; line-height: 1.6; max-width: 500px; }
+    .hero-cta { display: flex; gap: 14px; margin-top: 28px; flex-wrap: wrap; }
+    .hero-stats { display: flex; gap: 40px; margin-top: 40px; }
+    .hero-stats > div { display: flex; flex-direction: column; gap: 4px; }
+    .stat-num { font-family: var(--mono); font-size: 24px; font-weight: 600; }
+    .stat-label { font-size: 12.5px; color: var(--text-dim); }
+    .hero-chart-card { border-radius: 18px; padding: 18px; border: 1px solid var(--glass-border); backdrop-filter: blur(16px); box-shadow: var(--shadow); height: 380px; display: flex; flex-direction: column; background: var(--glass); }
+    .hero-chart-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .hero-sym { display: flex; align-items: center; gap: 10px; }
+    .sym-icon { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, #f7931a, #ffb84d); color: #fff; font-weight: 800; font-size: 18px; }
+    .sym-name { font-weight: 600; font-size: 14px; }
+    .sym-sub { font-family: var(--mono); font-size: 12.5px; color: var(--text-dim); }
+    .hero-price-meta { font-family: var(--mono); font-weight: 600; font-size: 15px; }
+    .hero-chart { flex: 1; min-height: 0; }
+    .section { max-width: 1240px; margin: 0 auto; padding: 80px 24px; }
+    .section-head { text-align: center; max-width: 620px; margin: 0 auto 48px; }
+    .section-head h2 { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -1px; font-weight: 800; }
+    .section-head p { color: var(--text-dim); margin-top: 12px; font-size: 16px; }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .feature-card { padding: 26px; border-radius: var(--radius); transition: transform .2s, border-color .2s; background: var(--panel); border: 1px solid var(--border); }
+    .feature-card:hover { transform: translateY(-3px); border-color: var(--border-2); }
+    .feature-card i { font-size: 22px; color: var(--accent-2); margin-bottom: 16px; display: block; }
+    .feature-card h3 { font-size: 17px; margin-bottom: 8px; }
+    .feature-card p { color: var(--text-dim); font-size: 14px; line-height: 1.6; }
+    .market-table { border-radius: var(--radius); overflow: hidden; background: var(--panel); border: 1px solid var(--border); }
+    .market-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 70px; padding: 14px 20px; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .market-row:last-child { border-bottom: none; }
+    .market-head { color: var(--text-dimmer); font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; background: var(--panel-2); }
+    .market-row .cat { color: var(--text-dim); font-size: 13px; }
+    .mini-link { color: var(--accent-2); font-size: 13px; font-weight: 600; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .step-card { padding: 32px 26px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--border); }
+    .step-num { font-family: var(--mono); font-size: 13px; font-weight: 700; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--grad); color: #fff; margin-bottom: 18px; }
+    .step-card h3 { font-size: 17px; margin-bottom: 8px; }
+    .step-card p { color: var(--text-dim); font-size: 14px; line-height: 1.6; }
+    .faq-list { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .faq { border-radius: var(--radius-sm); padding: 0 22px; background: var(--panel); border: 1px solid var(--border); }
+    .faq summary { list-style: none; cursor: pointer; padding: 18px 0; font-weight: 600; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; color: var(--text-dim); font-size: 20px; transition: transform .2s; }
+    .faq[open] summary::after { transform: rotate(45deg); }
+    .faq p { padding: 0 0 18px; color: var(--text-dim); font-size: 14px; line-height: 1.65; }
+    .final-card { text-align: center; padding: 64px 32px; border-radius: 24px; background: var(--panel); border: 1px solid var(--border); }
+    .final-card h2 { font-size: clamp(26px, 3vw, 38px); letter-spacing: -1px; margin-bottom: 12px; }
+    .final-card p { color: var(--text-dim); margin-bottom: 28px; font-size: 16px; }
+    .land-footer { border-top: 1px solid var(--border); margin-top: 40px; }
+    .footer-inner { max-width: 1240px; margin: 0 auto; padding: 40px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .footer-inner p { color: var(--text-dimmer); font-size: 13px; }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a { color: var(--text-dim); font-size: 13px; }
+    .footer-links a:hover { color: var(--text); }
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+    @media (max-width: 980px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 40px; }
+      .hero-chart-card { height: 320px; }
+      .feature-grid, .steps { grid-template-columns: 1fr 1fr; }
+      .land-links { display: none; }
+    }
+    @media (max-width: 640px) {
+      .feature-grid, .steps { grid-template-columns: 1fr; }
+      .market-row { grid-template-columns: 1.3fr 1fr 1fr; }
+      .market-row .cat, .market-row .mini-link { display: none; }
+      .hero-stats { gap: 24px; }
+      .stat-num { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="land-nav">
+    <div class="land-nav-inner">
+      <a href="index.html" class="logo"><span class="logo-mark">◈</span> PaperTrade</a>
+      <nav class="land-links">
+        <a href="#features">Features</a>
+        <a href="markets.html">Markets</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+        <a href="settings.html">Settings</a>
+      </nav>
+      <div class="land-nav-actions">
+        <button id="themeToggleLand" class="icon-btn" aria-label="Toggle theme"><i class="fa-regular fa-moon"></i></button>
+        <a href="app.html" class="btn-primary">Launch Terminal</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="ticker-tape" id="tickerTape"></div>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="badge-live"><span class="dot-live"></span> Live market data</span>
+        <h1 class="hero-title">Trade the live market.<br><span class="grad-text">Risk nothing.</span></h1>
+        <p class="hero-sub">A premium paper-trading terminal with real-time crypto and forex prices, $100,000 virtual capital, and a professional charting suite. No signup, no risk.</p>
+        <div class="hero-cta">
+          <a href="app.html" class="btn-primary btn-lg">Start Paper Trading <i class="fa-solid fa-arrow-right"></i></a>
+          <a href="#features" class="btn-ghost btn-lg">Explore features</a>
+        </div>
+        <div class="hero-stats">
+          <div><span class="stat-num" data-count="100000" data-prefix="$">$0</span><span class="stat-label">Starting capital</span></div>
+          <div><span class="stat-num" data-count="14">0</span><span class="stat-label">Live symbols</span></div>
+          <div><span class="stat-num" data-count="6">0</span><span class="stat-label">Timeframes</span></div>
+        </div>
+      </div>
+      <div class="hero-chart-card">
+        <div class="hero-chart-head">
+          <div class="hero-sym">
+            <span class="sym-icon">₿</span>
+            <div><div class="sym-name">BTC/USDT</div><div class="sym-sub" id="heroPrice">—</div></div>
+          </div>
+          <div class="hero-price-meta" id="heroChange">—</div>
+        </div>
+        <div id="heroChart" class="hero-chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section">
+    <div class="section-head reveal"><h2>Built for serious practice</h2><p>Everything you need to rehearse real trading — without risking a cent.</p></div>
+    <div class="feature-grid">
+      <div class="feature-card reveal"><i class="fa-solid fa-bolt"></i><h3>Real-time feeds</h3><p>Binance WebSocket for crypto, Finnhub for forex. Prices tick live and flash on every update.</p></div>
+      <div class="feature-card reveal"><i class="fa-solid fa-chart-candlestick"></i><h3>Pro charts</h3><p>Lightweight Charts with candles, indicators (SMA, EMA, RSI, Bollinger, MACD).</p></div>
+      <div class="feature-card reveal"><i class="fa-solid fa-scale-balanced"></i><h3>Realistic fills</h3><p>Buy at ask, sell at bid. Spreads, slippage, leverage up to 100x, margin calls and liquidation.</p></div>
+      <div class="feature-card reveal"><i class="fa-solid fa-bell"></i><h3>Alerts & toasts</h3><p>Price alerts with sound, instant notifications, and a full trade journal with CSV export.</p></div>
+      <div class="feature-card reveal"><i class="fa-solid fa-trophy"></i><h3>Leaderboard</h3><p>Benchmark your % return against demo traders. Track win rate, profit factor and drawdown.</p></div>
+      <div class="feature-card reveal"><i class="fa-solid fa-mobile-screen"></i><h3>Any device</h3><p>Responsive terminal with a mobile bottom nav — chart, watchlist, trade, positions.</p></div>
+    </div>
+  </section>
+
+  <section id="markets" class="section">
+    <div class="section-head reveal"><h2>Live markets</h2><p>Streaming prices across crypto, forex, and metals.</p></div>
+    <div class="market-table reveal">
+      <div class="market-row market-head"><span>Symbol</span><span>Price</span><span>Change</span><span>Category</span><span></span></div>
+      <div id="landMarkets"></div>
+    </div>
+  </section>
+
+  <section id="how" class="section">
+    <div class="section-head reveal"><h2>How it works</h2><p>Three steps from curious to confident.</p></div>
+    <div class="steps">
+      <div class="step-card reveal"><span class="step-num">1</span><h3>Launch the terminal</h3><p>Open the app instantly — a $100,000 virtual account is ready. No signup, no card.</p></div>
+      <div class="step-card reveal"><span class="step-num">2</span><h3>Trade live prices</h3><p>Pick a symbol, choose your timeframe, place market or limit orders with SL/TP.</p></div>
+      <div class="step-card reveal"><span class="step-num">3</span><h3>Review & improve</h3><p>Analyze P&L, win rate, and export your journal. Reset anytime and try again.</p></div>
+    </div>
+  </section>
+
+  <section id="faq" class="section">
+    <div class="section-head reveal"><h2>FAQ</h2><p>Everything you might be wondering.</p></div>
+    <div class="faq-list">
+      <details class="faq reveal"><summary>Is any real money involved?</summary><p>No. Everything is virtual. You start with $100,000 of simulated capital and can reset anytime.</p></details>
+      <details class="faq reveal"><summary>Where does the market data come from?</summary><p>Crypto comes from Binance's public WebSocket. Forex and metals come from Finnhub (bring your own free key in Settings). If a feed is unavailable, a realistic simulator takes over and shows a SIMULATED badge.</p></details>
+      <details class="faq reveal"><summary>Is my data saved?</summary><p>Yes — locally in your browser via localStorage. Nothing is sent to a server.</p></details>
+      <details class="faq reveal"><summary>Do I need API keys?</summary><p>No. Crypto works out of the box via Binance's public feed. Forex/metals work in simulated mode without a key, or in live mode if you add a free Finnhub key in Settings.</p></details>
+      <details class="faq reveal"><summary>What leverage is available?</summary><p>From 1x up to 100x depending on the instrument. Margin calls trigger at 100% margin level and liquidation at 50%.</p></details>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="final-card reveal">
+      <h2>Ready to start trading?</h2>
+      <p>Launch the terminal and place your first paper trade in under a minute.</p>
+      <a href="app.html" class="btn-primary btn-lg">Launch Terminal <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+  </section>
+
+  <footer class="land-footer">
+    <div class="footer-inner">
+      <a href="index.html" class="logo"><span class="logo-mark">◈</span> PaperTrade</a>
+      <p>© <span id="year"></span> PaperTrade — Simulated trading only. No real money.</p>
+      <div class="footer-links">
+        <a href="markets.html">Markets</a>
+        <a href="settings.html">Settings</a>
+        <a href="#faq">FAQ</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { CONFIG, SYMBOLS, DEFAULT_WATCHLIST } from "./config.js";
+    import { store } from "./store.js";
+    import { DataEngine } from "./data.js";
+
+    const savedTheme = store.get("theme", "dark");
+    document.documentElement.dataset.theme = savedTheme;
+    document.getElementById("themeToggleLand").addEventListener("click", () => {
+      const cur = document.documentElement.dataset.theme || "dark";
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      store.set("theme", next);
+      rebuildHeroChart();
+    });
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    document.querySelectorAll("[data-count]").forEach(el => {
+      const target = +el.dataset.count;
+      const prefix = el.dataset.prefix || "";
+      const dur = 1400;
+      const start = performance.now();
+      function tick(now) {
+        const p = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = prefix + Math.round(target * eased).toLocaleString();
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+    const engine = new DataEngine();
+    engine.hookVisibility();
+
+    const tapeEl = document.getElementById("tickerTape");
+    tapeEl.innerHTML = DEFAULT_WATCHLIST.map(id => {
+      const m = SYMBOLS[id];
+      return `<span class="tape-item" data-sym="${id}"><b>${m.name}</b> <span class="tape-price">—</span> <span class="tape-chg">—</span></span>`;
+    }).join("");
+
+    const landMarkets = document.getElementById("landMarkets");
+    landMarkets.innerHTML = DEFAULT_WATCHLIST.map(id => {
+      const m = SYMBOLS[id];
+      return `<div class="market-row" data-sym="${id}">
+        <span><b>${m.name}</b></span>
+        <span class="mono lm-price">—</span>
+        <span class="mono lm-chg">—</span>
+        <span class="cat">${m.category}</span>
+        <a href="app.html?sym=${encodeURIComponent(id)}" class="mini-link">Trade →</a>
+      </div>`;
+    }).join("");
+
+    function paint(id, st) {
+      const meta = SYMBOLS[id];
+      const priceStr = st.price != null ? st.price.toFixed(meta.precision) : "—";
+      const chgCls = st.changePct >= 0 ? "up" : "down";
+      const chgStr = st.changePct != null ? (st.changePct >= 0 ? "+" : "") + st.changePct.toFixed(2) + "%" : "—";
+      const tape = tapeEl.querySelector(`[data-sym="${id}"]`);
+      if (tape) {
+        tape.querySelector(".tape-price").textContent = priceStr;
+        const c = tape.querySelector(".tape-chg");
+        c.textContent = chgStr; c.className = "tape-chg " + chgCls;
+      }
+      const row = landMarkets.querySelector(`[data-sym="${id}"]`);
+      if (row) {
+        row.querySelector(".lm-price").textContent = priceStr;
+        const c = row.querySelector(".lm-chg");
+        c.textContent = chgStr; c.className = "mono lm-chg " + chgCls;
+      }
+    }
+    engine.on("price", p => paint(p.symbol, p));
+    DEFAULT_WATCHLIST.forEach(id => engine.subscribe(id));
+
+    let heroChart, heroSeries;
+    function rebuildHeroChart() {
+      const L = window.LightweightCharts;
+      if (!L) return;
+      if (heroChart) { try { heroChart.remove(); } catch {} }
+      const el = document.getElementById("heroChart");
+      heroChart = L.createChart(el, {
+        layout: { background: { type: "solid", color: "transparent" }, textColor: "#8b95a7", fontFamily: "Inter", fontSize: 11 },
+        grid: { vertLines: { color: "rgba(128,128,128,0.06)" }, horzLines: { color: "rgba(128,128,128,0.06)" } },
+        rightPriceScale: { borderColor: "rgba(128,128,128,0.15)", scaleMargins: { top: 0.1, bottom: 0.1 } },
+        timeScale: { visible: false, borderColor: "rgba(128,128,128,0.15)" },
+        crosshair: { mode: L.CrosshairMode.Normal },
+        handleScroll: false, handleScale: false,
+      });
+      heroSeries = heroChart.addAreaSeries({ lineColor: "#6d5efc", topColor: "rgba(109,94,252,0.35)", bottomColor: "rgba(109,94,252,0.02)", lineWidth: 2 });
+      const candles = engine.getCandles("BTCUSDT");
+      if (candles.length) heroSeries.setData(candles.map(c => ({ time: c.time, value: c.close })));
+      heroChart.timeScale().fitContent();
+      new ResizeObserver(() => heroChart.applyOptions({ width: el.clientWidth, height: el.clientHeight })).observe(el);
+    }
+    window.addEventListener("load", rebuildHeroChart);
+    if (window.LightweightCharts) rebuildHeroChart();
+
+    engine.on("price", p => {
+      if (p.symbol !== "BTCUSDT") return;
+      const priceEl = document.getElementById("heroPrice");
+      const chgEl = document.getElementById("heroChange");
+      if (priceEl) priceEl.textContent = "$" + (p.price ?? 0).toFixed(2);
+      if (chgEl) {
+        chgEl.textContent = (p.changePct >= 0 ? "+" : "") + p.changePct.toFixed(2) + "%";
+        chgEl.className = "hero-price-meta " + (p.changePct >= 0 ? "up" : "down");
+      }
+    });
+    engine.on("candleUpdate", ({ symbol, candle }) => {
+      if (symbol === "BTCUSDT" && heroSeries) heroSeries.update({ time: candle.time, value: candle.close });
+    });
+    engine.on("candles", ({ symbol, candles }) => {
+      if (symbol === "BTCUSDT" && heroSeries) {
+        heroSeries.setData(candles.map(c => ({ time: c.time, value: c.close })));
+        heroChart?.timeScale().fitContent();
+      }
+    });
+  </script>
+</body>
+</html>

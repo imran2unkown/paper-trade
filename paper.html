@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paper Trading — PaperTrade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="app.css" />
+  <style>
+    .mode-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .mode-pill.paper {
+      background: rgba(0,210,255,0.15);
+      color: var(--accent-2);
+    }
+    .mode-pill.live {
+      background: rgba(255,77,79,0.15);
+      color: var(--down);
+    }
+  </style>
+  <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body class="terminal-body">
+  <div class="terminal-grid">
+    <div class="chart-panel">
+      <div class="chart-toolbar">
+        <div class="chart-sym-info">
+          <span class="cs-name" id="csName">—</span>
+          <span class="cs-price mono" id="csPrice">—</span>
+          <span class="cs-change mono" id="csChange">—</span>
+          <span class="mode-pill paper" style="margin-left:8px">
+            <i class="fa-solid fa-flask"></i> Paper
+          </span>
+        </div>
+        <div class="toolbar-group" id="tfGroup"></div>
+        <div class="toolbar-group">
+          <button class="tool-btn" data-type="candles" title="Candles"><i class="fa-solid fa-chart-simple"></i></button>
+          <button class="tool-btn" data-type="line" title="Line"><i class="fa-solid fa-chart-line"></i></button>
+          <button class="tool-btn" data-type="area" title="Area"><i class="fa-solid fa-chart-area"></i></button>
+        </div>
+        <div class="toolbar-group">
+          <button class="tool-btn" data-ind="sma">SMA</button>
+          <button class="tool-btn" data-ind="ema">EMA</button>
+          <button class="tool-btn" data-ind="bb">BB</button>
+          <button class="tool-btn" data-ind="vol">VOL</button>
+          <button class="tool-btn" data-ind="rsi">RSI</button>
+          <button class="tool-btn" data-ind="macd">MACD</button>
+        </div>
+        <div class="toolbar-group" style="margin-left:auto">
+          <button class="tool-btn" id="fsBtn" title="Fullscreen"><i class="fa-solid fa-expand"></i></button>
+          <button class="tool-btn" id="jumpBtn" title="Jump to realtime"><i class="fa-solid fa-forward"></i></button>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <div class="ohlc-tooltip hidden" id="ohlcTooltip"></div>
+        <div class="main-chart" id="mainChart"></div>
+        <div class="sub-pane hidden" id="rsiPane"></div>
+        <div class="sub-pane hidden" id="macdPane"></div>
+      </div>
+      <div class="chart-statusbar">
+        <span id="chartStatus">—</span>
+        <span><span class="feed-badge" id="feedBadge">—</span></span>
+      </div>
+    </div>
+
+    <aside class="trade-panel">
+      <div class="ticket-tabs">
+        <button class="tt-tab active" data-tab="market">Market</button>
+        <button class="tt-tab" data-tab="limit">Limit</button>
+        <button class="tt-tab" data-tab="stop">Stop</button>
+        <button class="tt-tab" data-tab="depth">Depth</button>
+      </div>
+      <div class="ticket-body" id="ticketBody"></div>
+    </aside>
+  </div>
+
+  <div class="bottom-panel">
+    <div class="bp-tabs">
+      <button class="bp-tab active" data-bp="positions">Positions <span class="bp-count" id="posCount">0</span></button>
+      <button class="bp-tab" data-bp="orders">Orders <span class="bp-count" id="ordCount">0</span></button>
+      <button class="bp-tab" data-bp="trades">Trades</button>
+    </div>
+    <div class="bp-body" id="bpBody"></div>
+  </div>
+
+  <script type="module" src="paper.js"></script>
+</body>
+</html>
